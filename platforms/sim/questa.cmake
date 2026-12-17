@@ -17,9 +17,11 @@ set(sv_sources
     ${CMAKE_CURRENT_SOURCE_DIR}/test/dummy_fpga.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/test/tb_top.sv)
 add_custom_command(OUTPUT dma_dpi.h
-    COMMAND ${VLIB} work
+    COMMAND ${CMAKE_COMMAND} "-Dvlib=${VLIB}" -P ${CMAKE_CURRENT_SOURCE_DIR}/init_work.cmake
     COMMAND ${VLOG} -sv -dpiheader dma_dpi.h ${sv_sources}
-    DEPENDS ${sv_sources}
+    # vlog не обновляет метку времени при неизменном наборе прототипов.
+    COMMAND ${CMAKE_COMMAND} -E touch_nocreate dma_dpi.h
+    DEPENDS ${sv_sources} ${CMAKE_CURRENT_SOURCE_DIR}/init_work.cmake
     VERBATIM)
 
 add_library(dma_sim SHARED dma_dpi.h dpi_application.c dpi_control.c dpi_memory.c test/test_application.c)
@@ -29,9 +31,23 @@ target_link_libraries(dma_sim PRIVATE dma_platform dma_config)
 set_target_properties(dma_sim PROPERTIES PREFIX "")
 
 if(BUILD_TESTING)
-    add_test(NAME questa_dma COMMAND ${VSIM} -c -onfinish exit
-             -sv_lib ./dma_sim work.tb_top -do "run -all")
-    set_tests_properties(questa_dma PROPERTIES TIMEOUT 60
-        PASS_REGULAR_EXPRESSION "DMA_SIM_PASS"
-        FAIL_REGULAR_EXPRESSION "\\*\\* (Fatal|Error)|Errors: [1-9]")
+    function(add_questa_test scenario fatal reason)
+        add_test(NAME questa_${scenario} COMMAND ${CMAKE_COMMAND}
+            "-Dvsim=${VSIM}" "-Dscenario=${scenario}" "-Dfatal=${fatal}" "-Dreason=${reason}"
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/test/run_questa.cmake)
+        # Общая библиотека work и transcript не допускают параллельных запусков.
+        set_tests_properties(questa_${scenario} PROPERTIES TIMEOUT 60 RUN_SERIAL TRUE)
+    endfunction()
+
+    add_questa_test(dma "" "")
+    add_questa_test(after_free "read DMA=.* size=4 status=6" "no active buffer")
+    add_questa_test(cross_boundary "read DMA=.* size=4 status=4" "exceeds buffer")
+    add_questa_test(invalid_size "submit ch=0 invalid size=3" "width=32")
+    add_questa_test(busy "submit ch=0 busy" "size=1024")
+    add_questa_test(timeout "application_main failed" "wait ch=0 timeout cycles=1")
+    foreach(bit_value x z)
+        string(TOUPPER "${bit_value}" upper_bit)
+        add_questa_test(addr_${bit_value} "read ch=0 unknown DMA=" "DMA=[0-9a-fA-F]*[${bit_value}${upper_bit}]")
+        add_questa_test(data_${bit_value} "write ch=0 unknown DMA=" "data=[0-9a-fA-F]*[${bit_value}${upper_bit}]")
+    endforeach()
 endif()

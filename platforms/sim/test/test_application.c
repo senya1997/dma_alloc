@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "application.h"
 #include "dma_alloc_platform.h"
 #include "dma_memory.h"
@@ -13,6 +15,27 @@
 
 static uint8_t pattern(uint32_t channel, uint32_t offset) {
     return (uint8_t)(channel * 37U + offset + offset / 256U);
+}
+
+static uint32_t run_negative_test(const char *scenario_ptr, uint64_t dma) {
+    if (strcmp(scenario_ptr, "after_free") == 0) {
+        CHECK(dma_buffer_free(dma) == DMA_ALLOC_OK);
+    } else if (strcmp(scenario_ptr, "cross_boundary") == 0) {
+        dma += BUF_SIZE - 1U;
+    } else if (strcmp(scenario_ptr, "invalid_size") == 0) {
+        return sim_dma_submit(0, dma, 3);
+    } else if (strcmp(scenario_ptr, "busy") == 0) {
+        CHECK(sim_dma_submit(0, dma, BUF_SIZE) == 0);
+        return sim_dma_submit(0, dma, BUF_SIZE);
+    } else if (strcmp(scenario_ptr, "timeout") == 0) {
+        CHECK(sim_dma_submit(0, dma, BUF_SIZE) == 0);
+        return sim_dma_wait(0, 1);
+    } else {
+        fprintf(stderr, "Unknown DMA_SIM_CASE=%s\n", scenario_ptr);
+        return 1;
+    }
+    CHECK(sim_dma_submit(0, dma, 4) == 0);
+    return sim_dma_wait(0, 2);
 }
 
 uint32_t application_main(void) {
@@ -33,6 +56,11 @@ uint32_t application_main(void) {
             CHECK(buffers_ptr[ch][ind] == 0U);
             buffers_ptr[ch][ind] = pattern(ch, ind);
         }
+    }
+
+    const char *scenario_ptr = getenv("DMA_SIM_CASE");
+    if ((scenario_ptr != NULL) && (scenario_ptr[0] != '\0')) {
+        return run_negative_test(scenario_ptr, dma[0]);
     }
 
     for (uint32_t ch = 0; ch < ACTIVE_NUM; ++ch) {
