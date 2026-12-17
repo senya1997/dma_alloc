@@ -11,6 +11,8 @@ if(NOT VLOG OR NOT VLIB OR NOT VSIM OR NOT QUESTA_INCLUDE)
 endif()
 
 set(sv_sources
+    ${CMAKE_CURRENT_SOURCE_DIR}/dpi_memory_pkg.sv
+    ${CMAKE_CURRENT_SOURCE_DIR}/memory_pkg.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/sim_control.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/test/tb_top.sv)
 add_custom_command(OUTPUT dma_dpi.h
@@ -19,7 +21,7 @@ add_custom_command(OUTPUT dma_dpi.h
     DEPENDS ${sv_sources}
     VERBATIM)
 
-add_library(dma_sim SHARED dma_dpi.h dpi_application.c dpi_control.c test/test_application.c)
+add_library(dma_sim SHARED dma_dpi.h dpi_application.c dpi_control.c dpi_memory.c test/test_application.c)
 target_include_directories(dma_sim PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_include_directories(dma_sim SYSTEM PRIVATE ${QUESTA_INCLUDE})
 target_link_libraries(dma_sim PRIVATE dma_platform dma_config)
