@@ -14,3 +14,7 @@ if(BUILD_TESTING)
     target_link_libraries(test_dma_platform PRIVATE dma_platform -Wl,--wrap=mmap,--wrap=munmap)
     add_test(NAME test_dma_platform COMMAND test_dma_platform)
 endif()
+
+if(BUILD_QUESTA)
+    include(questa.cmake)
+endif()

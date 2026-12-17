@@ -10,6 +10,14 @@ else()
     set(CMAKE_C_EXTENSIONS OFF)
 endif()
 
+option(BUILD_QUESTA "Собирать библиотеку DPI-C и стенд QuestaSim" OFF)
+if(BUILD_QUESTA)
+    if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        message(FATAL_ERROR "Модель памяти QuestaSim требует Linux")
+    endif()
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
 add_library(dma_alloc STATIC src/dma_alloc.c src/dma_alloc_init.c)
 target_include_directories(dma_alloc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -33,6 +41,6 @@ if(BUILD_TESTING AND DMA_MEM_CONFIG STREQUAL "test_configs")
     add_test(NAME test_mem_configs COMMAND test_mem_configs)
 endif()
 
-if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if((BUILD_TESTING OR BUILD_QUESTA) AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_subdirectory(platforms/sim)
 endif()
