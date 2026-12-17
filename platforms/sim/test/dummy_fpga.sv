@@ -23,6 +23,10 @@ module dummy_fpga(input bit clk, dma_channels bus);
                 for (int unsigned offset = 0; offset < bus.size[ch]; offset += BYTES) begin
                     repeat (DELAY[ch]) @(negedge clk);
                     addr = bus.addr[ch] + offset;
+                    if (ch == 0 && $test$plusargs("addr_x"))
+                        addr[0] = 1'bx;
+                    if (ch == 0 && $test$plusargs("addr_z"))
+                        addr[0] = 1'bz;
                     if ($isunknown(addr))
                         $fatal(1, "read ch=%0d unknown DMA=%h size=%0d", ch, addr, BYTES);
                     read_mem(addr, data);
@@ -33,6 +37,10 @@ module dummy_fpga(input bit clk, dma_channels bus);
                             $fatal(1, "read ch=%0d mismatch DMA=%h byte=%0d", ch, addr, i);
                     end
                     word = ~word;
+                    if (ch == 0 && $test$plusargs("data_x"))
+                        word[0] = 1'bx;
+                    if (ch == 0 && $test$plusargs("data_z"))
+                        word[0] = 1'bz;
                     if ($isunknown({addr, word}))
                         $fatal(1, "write ch=%0d unknown DMA=%h data=%h size=%0d",
                                ch, addr, word, BYTES);
