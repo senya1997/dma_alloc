@@ -7,7 +7,7 @@
 // При слиянии всегда остаётся левый узел.
 dma_alloc_state_t dma_alloc_state;
 
-static uint32_t split_block(uint32_t node_ind, uint32_t used_size) {
+static uint32_t split_block(uint32_t node_ind, uint64_t used_size) {
     dma_node_t *nodes_ptr = dma_alloc_state.nodes_ptr;
     dma_node_t *block_ptr = &nodes_ptr[node_ind];
     assert((used_size > 0U) && (used_size < block_ptr->size));
@@ -69,7 +69,7 @@ uint32_t dma_alloc(uint8_t region_type, uint32_t buf_size, uint32_t dma_addr_ali
                 continue;
             }
             if (used_size < block_ptr->size) {
-                uint32_t status = split_block(node_ind, (uint32_t)used_size);
+                uint32_t status = split_block(node_ind, used_size);
                 if (status != DMA_ALLOC_OK) {
                     return status;
                 }
@@ -93,7 +93,7 @@ static void merge_right(uint32_t left_ind) {
 
     dma_node_t *right_ptr = &nodes_ptr[right_ind];
     assert((left_ptr->buf_size == 0U) && (right_ptr->buf_size == 0U));
-    assert((uint64_t)left_ptr->offset + left_ptr->size == right_ptr->offset);
+    assert(left_ptr->offset + left_ptr->size == right_ptr->offset);
 
     left_ptr->size += right_ptr->size;
     left_ptr->next_ind = right_ptr->next_ind;

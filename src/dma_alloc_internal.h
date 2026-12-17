@@ -10,10 +10,10 @@
 typedef struct {
     uint32_t prev_ind;
     uint32_t next_ind;
-    uint32_t offset;
-    uint32_t size;
+    uint64_t offset;
+    uint64_t size;
 
-    uint32_t buf_offset;
+    uint64_t buf_offset;
     uint32_t buf_size;  // Ноль обозначает свободный блок.
 } dma_node_t;
 

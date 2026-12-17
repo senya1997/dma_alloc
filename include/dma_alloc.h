@@ -21,7 +21,7 @@ typedef enum {
 
 typedef struct {
     uint8_t region_type;
-    uint32_t size;
+    uint64_t size;
     uint64_t cpu_base;
     uint64_t dma_base;
 } dma_region_cfg_t;
