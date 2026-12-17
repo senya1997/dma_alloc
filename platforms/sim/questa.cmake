@@ -14,6 +14,7 @@ set(sv_sources
     ${CMAKE_CURRENT_SOURCE_DIR}/dpi_memory_pkg.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/memory_pkg.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/sim_control.sv
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/dummy_fpga.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/test/tb_top.sv)
 add_custom_command(OUTPUT dma_dpi.h
     COMMAND ${VLIB} work

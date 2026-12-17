@@ -5,6 +5,7 @@ module tb_top;
     bit reset = 1;
     dma_channels bus();
     sim_control control(clk, reset, bus);
+    dummy_fpga fpga(clk, bus);
 
     always #5 clk = ~clk;
     initial begin
@@ -14,38 +15,15 @@ module tb_top;
         $fatal(1, "testbench watchdog");
     end
 
-    import memory_pkg::*;
+    // НОК(2, 3, 2) = 6. На шестом такте ожидаем три записи на одном фронте.
     initial begin
-        mem_bytes_t data;
-        logic [63:0] addr;
-        logic [127:0] word;
-        int offset;
         wait (bus.state[0] == bus.BUSY);
-        offset = 0;
-        for (int n = 4; n <= 16; n *= 2) begin
-            @(negedge clk);
-            addr = bus.addr[0] + offset;
-            if ($isunknown(addr))
-                $fatal(1, "read unknown address");
-            data = new[n];
-            read_mem(addr, data);
-            word = '0;
-            foreach (data[i]) begin
-                word[i*8 +: 8] = data[i];
-                if (data[i] != offset + i)
-                    $fatal(1, "read mismatch at %h", addr + i);
-            end
-            if (n == 4 && word[31:0] != 32'h03020100)
-                $fatal(1, "unexpected byte order");
-            foreach (data[i])
-                word[i*8 +: 8] += 1;
-            if ($isunknown({addr, word}))
-                $fatal(1, "write unknown address or data");
-            foreach (data[i])
-                data[i] = word[i*8 +: 8];
-            write_mem(addr, data);
-            offset += n;
+        repeat (6) @(negedge clk);
+        @(posedge clk);
+        foreach (fpga.last_write[i]) begin
+            if (fpga.last_write[i] !== $time - 5)
+                $fatal(1, "missing concurrent write ch=%0d", i);
         end
-        bus.state[0] = bus.DONE;
+        $display("CONCURRENT_WRITE t=%0t", $time - 5);
     end
 endmodule

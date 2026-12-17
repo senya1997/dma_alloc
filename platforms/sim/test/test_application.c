@@ -5,21 +5,62 @@
 #include "mem_configs.h"
 #include "test_check.h"
 
+#define DMA_CHANNEL_NUM 5U
+#define DMA_REGION_NUM 2U
+#define DMA_METADATA_NUM (2U * DMA_CHANNEL_NUM + DMA_REGION_NUM)
+#define ACTIVE_NUM 3U
+#define BUF_SIZE 1024U
+
+static uint8_t pattern(uint32_t channel, uint32_t offset) {
+    return (uint8_t)(channel * 37U + offset + offset / 256U);
+}
+
 uint32_t application_main(void) {
-    uint64_t dma;
+    const uint8_t types[ACTIVE_NUM] = { DMA_PS_DDR, DMA_PS_DDR, DMA_PL_DDR };
+    const uint32_t align[ACTIVE_NUM] = { 4, 16, 8 };
+    uint64_t dma[ACTIVE_NUM];
     uint64_t cpu;
+    uint8_t *buffers_ptr[ACTIVE_NUM];
+    uint32_t state;
+
+    CHECK(dma_region_num == DMA_REGION_NUM);
+    CHECK(dma_alloc_platform_init(dma_regions, dma_region_num, DMA_METADATA_NUM) == DMA_ALLOC_OK);
+    for (uint32_t ch = 0; ch < ACTIVE_NUM; ++ch) {
+        CHECK(dma_calloc(types[ch], BUF_SIZE, align[ch], &dma[ch], &cpu) == DMA_ALLOC_OK);
+        CHECK((dma[ch] % align[ch]) == 0U);
+        CHECK(dma_get_sim_ptr(cpu, BUF_SIZE, &buffers_ptr[ch]) == DMA_ALLOC_OK);
+        for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
+            CHECK(buffers_ptr[ch][ind] == 0U);
+            buffers_ptr[ch][ind] = pattern(ch, ind);
+        }
+    }
+
+    for (uint32_t ch = 0; ch < ACTIVE_NUM; ++ch) {
+        CHECK(sim_dma_get_status(ch, &state) == 0);
+        CHECK(state == SIM_DMA_IDLE);
+        CHECK(sim_dma_submit(ch, dma[ch], BUF_SIZE) == 0);
+    }
+
+    CHECK(sim_dma_wait(0, 512U) == 0);
+    for (uint32_t ch = 0; ch < ACTIVE_NUM; ++ch) {
+        CHECK(sim_dma_wait(ch, 0) == 0);
+        CHECK(sim_dma_get_status(ch, &state) == 0);
+        CHECK(state == SIM_DMA_DONE);
+        for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
+            uint8_t expected = (uint8_t)~pattern(ch, ind);
+            CHECK(buffers_ptr[ch][ind] == expected);
+        }
+        CHECK(dma_buffer_free(dma[ch]) == DMA_ALLOC_OK);
+    }
+
+    uint64_t reused;
     uint8_t *ptr;
-    CHECK(dma_alloc_platform_init(dma_regions, dma_region_num, 12) == DMA_ALLOC_OK);
-    CHECK(dma_calloc(DMA_PL_DDR, 28, 4, &dma, &cpu) == DMA_ALLOC_OK);
-    CHECK(dma_get_sim_ptr(cpu, 28, &ptr) == DMA_ALLOC_OK);
-    for (uint8_t ind = 0; ind < 28; ++ind) {
-        ptr[ind] = ind;
+    CHECK(dma_calloc(DMA_PS_DDR, BUF_SIZE, 4, &reused, &cpu) == DMA_ALLOC_OK);
+    CHECK(reused == dma[0]);
+    CHECK(dma_get_sim_ptr(cpu, BUF_SIZE, &ptr) == DMA_ALLOC_OK);
+    for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
+        CHECK(ptr[ind] == 0U);
     }
-    CHECK(sim_dma_submit(0, dma, 28) == 0);
-    CHECK(sim_dma_wait(0, 3) == 0);
-    for (uint8_t ind = 0; ind < 28; ++ind) {
-        CHECK(ptr[ind] == ind + 1);
-    }
-    CHECK(dma_buffer_free(dma) == DMA_ALLOC_OK);
+    CHECK(dma_buffer_free(reused) == DMA_ALLOC_OK);
     return 0;
 }
