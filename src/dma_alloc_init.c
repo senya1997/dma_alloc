@@ -2,8 +2,8 @@
 
 #include "dma_alloc_internal.h"
 
-static bool ranges_overlap(uint64_t first_base, uint32_t first_size,
-                           uint64_t second_base, uint32_t second_size) {
+static bool ranges_overlap(uint64_t first_base, uint64_t first_size,
+                           uint64_t second_base, uint64_t second_size) {
     if (first_base <= second_base) {
         return second_base - first_base < first_size;
     }
@@ -17,7 +17,7 @@ static bool regions_valid(const dma_region_cfg_t *region_cfg_ptr, uint32_t regio
             return false;
         }
         // Последний байт может иметь адрес UINT64_MAX в любом из пространств.
-        uint64_t last_offset = (uint64_t)region_ptr->size - 1U;
+        uint64_t last_offset = region_ptr->size - 1U;
         if ((region_ptr->cpu_base > UINT64_MAX - last_offset) ||
             (region_ptr->dma_base > UINT64_MAX - last_offset)) {
             return false;
