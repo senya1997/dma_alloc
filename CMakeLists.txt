@@ -22,3 +22,13 @@ if(BUILD_TESTING)
         add_test(NAME ${test_name} COMMAND ${test_name})
     endforeach()
 endif()
+
+set(DMA_MEM_CONFIG test_configs CACHE STRING "Каталог карты памяти в configs")
+add_library(dma_config STATIC EXCLUDE_FROM_ALL configs/${DMA_MEM_CONFIG}/mem_configs.c)
+target_include_directories(dma_config PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+if(BUILD_TESTING AND DMA_MEM_CONFIG STREQUAL "test_configs")
+    add_executable(test_mem_configs configs/test_configs/test_mem_configs.c)
+    target_link_libraries(test_mem_configs PRIVATE dma_config dma_alloc)
+    add_test(NAME test_mem_configs COMMAND test_mem_configs)
+endif()
