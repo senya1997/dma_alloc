@@ -1,8 +1,13 @@
 `timescale 1ns/1ps
 
-interface dma_channels;
+package channel_config;
     localparam int unsigned COUNT = 3;
     localparam int unsigned WIDTH[COUNT] = '{32, 128, 64};
+    localparam int unsigned DELAY[COUNT] = '{2, 3, 2};
+endpackage
+
+interface dma_channels;
+    import channel_config::*;
     typedef enum int unsigned {IDLE, BUSY, DONE} state_t;
     state_t state[COUNT];
     longint unsigned addr[COUNT];
@@ -10,6 +15,7 @@ interface dma_channels;
 endinterface
 
 module sim_control(input bit clk, input bit reset, dma_channels bus);
+    import channel_config::*;
     import "DPI-C" context task dpi_application(output int unsigned status);
     export "DPI-C" task sv_dma_submit;
     export "DPI-C" task sv_dma_get_status;
@@ -19,9 +25,9 @@ module sim_control(input bit clk, input bit reset, dma_channels bus);
                                  input longint unsigned dma_addr,
                                  input int unsigned size);
         int unsigned width;
-        if (channel >= bus.COUNT)
+        if (channel >= COUNT)
             $fatal(1, "submit ch=%0d invalid channel", channel);
-        width = bus.WIDTH[channel];
+        width = WIDTH[channel];
         if (width < 8 || (width & (width - 1)) != 0)
             $fatal(1, "submit ch=%0d invalid width=%0d", channel, width);
         if (size == 0 || size % (width / 8) != 0)
@@ -37,7 +43,7 @@ module sim_control(input bit clk, input bit reset, dma_channels bus);
     endtask
 
     task automatic sv_dma_get_status(input int unsigned channel, output int unsigned status);
-        if (channel >= bus.COUNT)
+        if (channel >= COUNT)
             $fatal(1, "get_status ch=%0d invalid channel", channel);
         status = bus.state[channel];
     endtask
