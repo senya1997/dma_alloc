@@ -14,7 +14,7 @@ int main(void) {
     CHECK(dma_region_num == 2);
     CHECK(dma_regions[0].region_type == DMA_PS_DDR);
     CHECK(dma_regions[1].region_type == DMA_PL_DDR);
-    CHECK(dma_alloc_init(dma_regions, dma_region_num, 4) == DMA_ALLOC_OK);
+    CHECK(dma_alloc_init(dma_regions, (uint8_t)dma_region_num, 4) == DMA_ALLOC_OK);
 
     const uint64_t cpu_last[] = { 0x7FFFFFFF, UINT64_C(0x57FFFFFFF) };
     const uint64_t dma_last[] = { 0x8FFFFFFF, UINT64_C(0x58FFFFFFF) };

@@ -10,7 +10,7 @@ static bool ranges_overlap(uint64_t first_base, uint64_t first_size,
     return first_base - second_base < second_size;
 }
 
-static bool regions_valid(const dma_region_cfg_t *region_cfg_ptr, uint32_t region_num) {
+static bool regions_valid(const dma_region_cfg_t *region_cfg_ptr, uint8_t region_num) {
     for (uint32_t region_ind = 0; region_ind < region_num; ++region_ind) {
         const dma_region_cfg_t *region_ptr = &region_cfg_ptr[region_ind];
         if (!dma_region_type_valid(region_ptr->region_type) || (region_ptr->size == 0U)) {
@@ -37,7 +37,7 @@ static bool regions_valid(const dma_region_cfg_t *region_cfg_ptr, uint32_t regio
 }
 
 uint32_t dma_alloc_init(const dma_region_cfg_t *region_cfg_ptr,
-                        uint32_t region_num, uint32_t metadata_num) {
+                        uint8_t region_num, uint32_t metadata_num) {
     if (dma_alloc_state.regions_ptr != NULL) {
         return DMA_ALLOC_ERR_STATE;
     }

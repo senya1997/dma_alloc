@@ -20,7 +20,7 @@ typedef struct {
 typedef struct {
     dma_region_cfg_t *regions_ptr;
     dma_node_t *nodes_ptr;
-    uint32_t region_num;
+    uint8_t region_num;
     uint32_t free_node_ind;
 } dma_alloc_state_t;
 
