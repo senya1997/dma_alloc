@@ -32,8 +32,8 @@ static uint32_t release_range(uint64_t dma_addr) {
     return DMA_ALLOC_OK;
 }
 
-uint32_t dma_calloc(uint8_t region_type, uint32_t buf_size, uint32_t dma_addr_align,
-                    uint64_t *dma_ptr, uint64_t *cpu_ptr) {
+uint32_t dma_platform_calloc(uint8_t region_type, uint32_t buf_size, uint32_t dma_addr_align,
+                             uint64_t *dma_ptr, uint64_t *cpu_ptr) {
     if ((dma_ptr == NULL) || (cpu_ptr == NULL) || (dma_ptr == cpu_ptr)) {
         return DMA_ALLOC_ERR_ARGUMENT;
     }
@@ -56,7 +56,7 @@ uint32_t dma_calloc(uint8_t region_type, uint32_t buf_size, uint32_t dma_addr_al
     return DMA_ALLOC_OK;
 }
 
-uint32_t dma_buffer_free(uint64_t dma_addr) {
+uint32_t dma_platform_free(uint64_t dma_addr) {
     uint32_t status = dma_memory_unmap(dma_addr);
     if (status != DMA_ALLOC_OK) {
         fprintf(stderr, "dma_memory_unmap DMA=0x%" PRIx64 " status=%" PRIu32 "\n",
