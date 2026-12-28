@@ -1,8 +1,6 @@
 #define _DEFAULT_SOURCE
 #include <assert.h>
-#include <inttypes.h>
 #include <stdbool.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
@@ -29,7 +27,6 @@ uint32_t dma_memory_init(uint32_t entry_num) {
     }
     entries_ptr = calloc(entry_num, sizeof(*entries_ptr));
     if (entries_ptr == NULL) {
-        perror("dma_memory_init calloc");
         return DMA_ALLOC_ERR_MEMORY;
     }
     capacity = entry_num;
@@ -76,7 +73,6 @@ uint32_t dma_memory_map(uint64_t cpu_addr, uint64_t dma_addr, uint32_t buf_size)
     uint8_t *host_ptr = mmap(NULL, buf_size, PROT_READ | PROT_WRITE,
                              MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (host_ptr == MAP_FAILED) {
-        perror("dma_memory_map mmap");
         return DMA_ALLOC_ERR_MEMORY;
     }
     *slot_ptr = (dma_memory_entry_t){ cpu_addr, dma_addr, buf_size, host_ptr };
@@ -91,7 +87,6 @@ uint32_t dma_memory_unmap(uint64_t dma_addr) {
         dma_memory_entry_t *entry_ptr = &entries_ptr[ind];
         if ((entry_ptr->buf_size != 0U) && (entry_ptr->dma_addr == dma_addr)) {
             if (munmap(entry_ptr->host_ptr, entry_ptr->buf_size) != 0) {
-                perror("dma_memory_unmap munmap");
                 return DMA_ALLOC_ERR_MEMORY;
             }
             *entry_ptr = (dma_memory_entry_t){0};
@@ -101,12 +96,11 @@ uint32_t dma_memory_unmap(uint64_t dma_addr) {
     return DMA_ALLOC_ERR_UNKNOWN_ADDRESS;
 }
 
-static uint32_t resolve_range(const char *operation, uint64_t dma_addr,
-                              uint32_t size, uint8_t **host_ptr) {
+uint32_t dma_get_host_ptr(uint64_t dma_addr, uint32_t access_size, uint8_t **host_ptr) {
     if (entries_ptr == NULL) {
         return DMA_ALLOC_ERR_STATE;
     }
-    if ((size == 0U) || (host_ptr == NULL)) {
+    if ((access_size == 0U) || (host_ptr == NULL)) {
         return DMA_ALLOC_ERR_ARGUMENT;
     }
 
@@ -120,22 +114,13 @@ static uint32_t resolve_range(const char *operation, uint64_t dma_addr,
         if (offset >= entry_ptr->buf_size) {
             continue;
         }
-        if (size > entry_ptr->buf_size - offset) {
-            fprintf(stderr, "%s DMA=0x%" PRIx64 " size=%" PRIu32
-                    " exceeds buffer [0x%" PRIx64 ", 0x%" PRIx64 "]\n",
-                    operation, dma_addr, size, base, base + (entry_ptr->buf_size - 1U));
+        if (access_size > entry_ptr->buf_size - offset) {
             return DMA_ALLOC_ERR_NO_RANGE;
         }
         *host_ptr = entry_ptr->host_ptr + offset;
         return DMA_ALLOC_OK;
     }
-    fprintf(stderr, "%s DMA=0x%" PRIx64 " size=%" PRIu32 " no active buffer\n",
-            operation, dma_addr, size);
     return DMA_ALLOC_ERR_UNKNOWN_ADDRESS;
-}
-
-uint32_t dma_get_host_ptr(uint64_t dma_addr, uint32_t access_size, uint8_t **host_ptr) {
-    return resolve_range("dma_get_host_ptr", dma_addr, access_size, host_ptr);
 }
 
 uint32_t dma_memory_read(uint64_t dma_addr, uint8_t *data_ptr, uint32_t size) {
@@ -143,7 +128,7 @@ uint32_t dma_memory_read(uint64_t dma_addr, uint8_t *data_ptr, uint32_t size) {
         return DMA_ALLOC_ERR_ARGUMENT;
     }
     uint8_t *host_ptr;
-    uint32_t status = resolve_range("read", dma_addr, size, &host_ptr);
+    uint32_t status = dma_get_host_ptr(dma_addr, size, &host_ptr);
     if (status == DMA_ALLOC_OK) {
         memmove(data_ptr, host_ptr, size);
     }
@@ -155,7 +140,7 @@ uint32_t dma_memory_write(uint64_t dma_addr, const uint8_t *data_ptr, uint32_t s
         return DMA_ALLOC_ERR_ARGUMENT;
     }
     uint8_t *host_ptr;
-    uint32_t status = resolve_range("write", dma_addr, size, &host_ptr);
+    uint32_t status = dma_get_host_ptr(dma_addr, size, &host_ptr);
     if (status == DMA_ALLOC_OK) {
         memmove(host_ptr, data_ptr, size);
     }
