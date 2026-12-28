@@ -40,6 +40,8 @@ int main(void) {
     CHECK(dma_platform_calloc(DMA_PS_DDR, 4, 4, &dma, &cpu) == DMA_ALLOC_ERR_STATE);
     CHECK(dma_alloc_platform_init(&cfg, 1, 2) == DMA_ALLOC_ERR_ARGUMENT);
     cfg.size = 8;
+    CHECK(dma_alloc_platform_init(&cfg, 256, 256) == DMA_ALLOC_ERR_ARGUMENT);
+    CHECK(dma_alloc_platform_init(&cfg, 257, 257) == DMA_ALLOC_ERR_ARGUMENT);
     CHECK(dma_alloc_platform_init(&cfg, 1, 2) == DMA_ALLOC_OK);
     CHECK(dma_alloc_platform_init(&cfg, 1, 2) == DMA_ALLOC_ERR_STATE);
     CHECK(dma_platform_calloc(DMA_PS_DDR, 4, 4, &dma, &dma) == DMA_ALLOC_ERR_ARGUMENT);

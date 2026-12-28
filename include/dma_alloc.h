@@ -26,10 +26,11 @@ typedef struct {
     uint64_t dma_base;
 } dma_region_cfg_t;
 
-// Конфигурация копируется. На каждый регион нужна как минимум одна запись.
+// Конфигурация копируется. До вызова проверьте, что число регионов от 1 до UINT8_MAX.
+// На каждый регион нужна как минимум одна запись.
 // После успеха экземпляр действует до конца работы приложения.
 uint32_t dma_alloc_init(const dma_region_cfg_t *region_cfg_ptr,
-                        uint32_t region_num, uint32_t metadata_num);
+                        uint8_t region_num, uint32_t metadata_num);
 
 // Выравнивание в байтах относится к DMA-адресу. При ошибке оба результата сохраняются.
 uint32_t dma_alloc(uint8_t region_type, uint32_t buf_size, uint32_t dma_addr_align,

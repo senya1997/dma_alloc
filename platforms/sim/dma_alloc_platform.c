@@ -6,7 +6,7 @@
 
 uint32_t dma_alloc_platform_init(const dma_region_cfg_t *region_cfg_ptr,
                                  uint32_t region_num, uint32_t metadata_num) {
-    if ((region_cfg_ptr == NULL) || (region_num == 0U)) {
+    if ((region_cfg_ptr == NULL) || (region_num == 0U) || (region_num > UINT8_MAX)) {
         return DMA_ALLOC_ERR_ARGUMENT;
     }
     if (metadata_num < region_num) {
@@ -17,7 +17,7 @@ uint32_t dma_alloc_platform_init(const dma_region_cfg_t *region_cfg_ptr,
     if (status != DMA_ALLOC_OK) {
         return status;
     }
-    status = dma_alloc_init(region_cfg_ptr, region_num, metadata_num);
+    status = dma_alloc_init(region_cfg_ptr, (uint8_t)region_num, metadata_num);
     if (status != DMA_ALLOC_OK) {
         dma_memory_cancel_init();
     }
