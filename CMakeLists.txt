@@ -13,6 +13,14 @@ else()
     set(CMAKE_C_EXTENSIONS OFF)
 endif()
 
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    add_compile_options(
+        -Wall
+        -Wextra
+        -Wpedantic
+    )
+endif()
+
 option(BUILD_QUESTA "Собирать библиотеку DPI-C и стенд QuestaSim" OFF)
 
 if(BUILD_QUESTA)
