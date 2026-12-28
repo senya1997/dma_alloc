@@ -57,8 +57,8 @@ int main(void) {
         CHECK(dma_platform_calloc(DMA_PS_DDR, 4, 4, &dma, &cpu) == DMA_ALLOC_OK);
         CHECK((dma == 4) && (cpu == 3));
         CHECK(dma_memory_read(3, &byte, 1) == DMA_ALLOC_ERR_UNKNOWN_ADDRESS);
-        CHECK(dma_get_sim_ptr(2, 1, &ptr) == DMA_ALLOC_ERR_UNKNOWN_ADDRESS);
-        CHECK(dma_get_sim_ptr(cpu, 4, &ptr) == DMA_ALLOC_OK);
+        CHECK(dma_get_host_ptr(cpu, 1, &ptr) == DMA_ALLOC_ERR_UNKNOWN_ADDRESS);
+        CHECK(dma_get_host_ptr(dma, 4, &ptr) == DMA_ALLOC_OK);
         CHECK(*ptr == 0);
         *ptr = 77;
         CHECK(dma_platform_free(dma + 1U) == DMA_ALLOC_ERR_UNKNOWN_ADDRESS);
@@ -69,6 +69,7 @@ int main(void) {
         CHECK(byte == 77);
         CHECK(dma_platform_calloc(DMA_PS_DDR, 4, 4, &dma, &cpu) == DMA_ALLOC_ERR_NO_RANGE);
         CHECK(dma_platform_free(dma) == DMA_ALLOC_OK);
+        CHECK(dma_get_host_ptr(dma, 1, &ptr) == DMA_ALLOC_ERR_UNKNOWN_ADDRESS);
         CHECK(dma_platform_free(dma) == DMA_ALLOC_ERR_UNKNOWN_ADDRESS);
     }
     return EXIT_SUCCESS;

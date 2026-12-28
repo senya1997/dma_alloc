@@ -32,7 +32,9 @@
 2. Вызовите `dma_alloc()`. Размер задаётся в байтах, выравнивание DMA-адреса должно быть ненулевой степенью двойки. При успехе функция возвращает `DMA_ALLOC_OK` и записывает оба адреса в выходные параметры.
 3. Когда CPU и DMA закончат работу, передайте в `dma_free()` точный DMA-адрес начала буфера.
 
-**В симуляции** используйте `dma_alloc_platform_init()`, `dma_platform_calloc()` и `dma_platform_free()`. Эти функции управляют и адресами, и памятью Linux. Числовой CPU-адрес преобразуйте в указатель через `dma_get_sim_ptr()`. Указатель действителен до освобождения буфера. Полный пример есть в [test_application.c](platforms/sim/test/test_application.c).
+**В симуляции** используйте `dma_alloc_platform_init()`, `dma_platform_calloc()` и `dma_platform_free()` из [dma_alloc_platform.h](include/dma_alloc_platform.h). Эти функции управляют и адресами, и памятью Linux.
+
+Чтобы получить указатель на данные, вызовите `dma_get_host_ptr(dma_addr, access_size, &host_ptr)` из того же заголовка. Передайте DMA-адрес первого нужного байта и число байт в пределах одного буфера. При успехе указатель действителен до освобождения буфера. Преобразование адреса выполняет платформа. Полный пример есть в [test_application.c](platforms/sim/test/test_application.c).
 
 ## Настройка VS Code
 
