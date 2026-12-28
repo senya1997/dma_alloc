@@ -2,7 +2,6 @@
 
 #include "application.h"
 #include "dma_alloc_platform.h"
-#include "dma_memory.h"
 #include "dpi_control.h"
 #include "mem_configs.h"
 #include "test_check.h"
@@ -51,7 +50,7 @@ uint32_t application_main(void) {
     for (uint32_t ch = 0; ch < ACTIVE_NUM; ++ch) {
         CHECK(dma_platform_calloc(types[ch], BUF_SIZE, align[ch], &dma[ch], &cpu) == DMA_ALLOC_OK);
         CHECK((dma[ch] % align[ch]) == 0U);
-        CHECK(dma_get_sim_ptr(cpu, BUF_SIZE, &buffers_ptr[ch]) == DMA_ALLOC_OK);
+        CHECK(dma_get_host_ptr(dma[ch], BUF_SIZE, &buffers_ptr[ch]) == DMA_ALLOC_OK);
         for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
             CHECK(buffers_ptr[ch][ind] == 0U);
             buffers_ptr[ch][ind] = pattern(ch, ind);
@@ -85,7 +84,7 @@ uint32_t application_main(void) {
     uint8_t *ptr;
     CHECK(dma_platform_calloc(DMA_PS_DDR, BUF_SIZE, 4, &reused, &cpu) == DMA_ALLOC_OK);
     CHECK(reused == dma[0]);
-    CHECK(dma_get_sim_ptr(cpu, BUF_SIZE, &ptr) == DMA_ALLOC_OK);
+    CHECK(dma_get_host_ptr(reused, BUF_SIZE, &ptr) == DMA_ALLOC_OK);
     for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
         CHECK(ptr[ind] == 0U);
     }
