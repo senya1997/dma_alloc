@@ -46,7 +46,7 @@ add_custom_target(dma_sim_sv
 )
 
 add_library(dma_sim SHARED
-    dpi_memory.c
+    dma_dpi_memory.c
     test/dpi_application.c
     test/dpi_control.c
     test/test_application.c
