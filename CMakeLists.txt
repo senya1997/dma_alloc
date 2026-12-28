@@ -4,6 +4,8 @@ project(dma_alloc
     LANGUAGES C
 )
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 if(CMAKE_VERSION VERSION_LESS 3.21)
     # Старые версии CMake не знают значения 17 для C_STANDARD.
     add_compile_options(-std=c17)

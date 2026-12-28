@@ -34,6 +34,12 @@
 
 **В симуляции** используйте `dma_alloc_platform_init()`, `dma_platform_calloc()` и `dma_platform_free()`. Эти функции управляют и адресами, и памятью Linux. Числовой CPU-адрес преобразуйте в указатель через `dma_get_sim_ptr()`. Указатель действителен до освобождения буфера. Полный пример есть в [test_application.c](platforms/sim/test/test_application.c).
 
+## Настройка VS Code
+
+Откройте в VS Code корень репозитория `dma_alloc/` и установите расширение **C/C++** от Microsoft. Выполните `./build.sh` из корня проекта. CMake создаст `build/compile_commands.json`, а IntelliSense получит из него пути к заголовкам и параметры GCC через [настройки проекта](.vscode/settings.json).
+
+По умолчанию тесты и QuestaSim выключены. Для работы с ядром `svdpi.h` не требуется. После изменения параметров сборки повторите `./build.sh`. Если работаете с тестами или симуляцией в отдельном каталоге, укажите в `C_Cpp.default.compileCommands` путь к базе соответствующей сборки, например `${workspaceFolder}/build-sim/compile_commands.json`.
+
 ## Тесты без QuestaSim
 
 Это самый быстрый способ проверить аллокатор на Linux.
