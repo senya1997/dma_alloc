@@ -70,7 +70,9 @@ mkdir -p build-sim
 )
 ```
 
-В `build-sim/platforms/sim/` появятся библиотека SystemVerilog `work`, сгенерированный заголовок `dma_dpi.h` и библиотека `dma_sim.so` с C-приложением. Если CMake не находит `svdpi.h`, добавьте к команде конфигурации `-DQUESTA_INCLUDE=/path/to/include`, указав каталог заголовков той же установки QuestaSim.
+В `build-sim/platforms/sim/` появятся библиотека SystemVerilog `work` и библиотека `dma_sim.so` с C-приложением. Если CMake не находит `svdpi.h`, добавьте к команде конфигурации `-DQUESTA_INCLUDE=/path/to/include`, указав каталог заголовков той же установки QuestaSim.
+
+Для встраивания адаптера памяти в другой проект используйте [dma_dpi_memory.h](platforms/sim/dma_dpi_memory.h) вместе с [dpi_memory.c](platforms/sim/dpi_memory.c) и моделью памяти. Для компиляции C достаточно добавить в пути поиска заголовков `include/`, `platforms/sim/` и каталог с `svdpi.h` из поставки симулятора. Предварительно запускать `vlog` для получения прототипов не требуется.
 
 ### Запуск примера
 
@@ -131,9 +133,9 @@ mkdir -p build-sim
 | `dma_alloc_platform.c` | Согласует выделение и освобождение адресов с созданием и снятием отображений Linux |
 | `dma_memory.c`, `dma_memory.h` | Хранят соответствие адресов CPU и DMA указателям Linux, проверяют границы чтения и записи |
 | `application.h`, `dpi_application.c` | Объявляют точку входа C-приложения и вызывают её из SystemVerilog |
-| `dpi_control.c`, `dpi_control.h`, `sim_control.sv` | Запускают каналы, передают их состояние и позволяют C ждать заданное число тактов |
+| `dpi_control.c`, `dpi_control.h`, `sim_control.h`, `sim_control.sv` | Запускают каналы, передают их состояние и позволяют C ждать заданное число тактов |
 | `sv_adapter/dma_mem_access_pkg.sv` | Предоставляет модели FPGA функции `read_mem()` и `write_mem()` для доступа к памяти |
-| `sv_adapter/dpi_mem_access_pkg.sv`, `dpi_memory.c` | Передают байты между SystemVerilog и моделью памяти на C через DPI-C |
+| `sv_adapter/dpi_mem_access_pkg.sv`, `dma_dpi_memory.h`, `dpi_memory.c` | Передают байты между SystemVerilog и моделью памяти на C через DPI-C |
 
 ### Приложение и тесты в [platforms/sim/test/](platforms/sim/test/)
 
