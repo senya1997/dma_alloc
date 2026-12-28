@@ -310,7 +310,7 @@ platforms/
         dma_memory.c
         dma_memory.h
         dma_dpi_memory.h
-        dpi_memory.c
+        dma_dpi_memory.c
         sv_adapter/
             dpi_mem_access_pkg.sv
             dma_mem_access_pkg.sv
@@ -333,7 +333,7 @@ platforms/
 - `dma_alloc_platform.c` согласует операции ядра и модели. `dma_memory.c` хранит данные независимо от `dma_alloc_state`, `dma_node_t`, DPI-C и разрядности каналов.
 - `dpi_application.c` вызывает заменяемую функцию `application_main()` из `test_application.c`. Специфичные для DPI типы остаются в обёртках.
 - `dpi_control.c` связывает C с задачами управления из `sim_control.sv`. `tb_top.sv` формирует тактовый сигнал, сброс и запускает окружение.
-- `dummy_fpga.sv` вызывает `read_mem` и `write_mem` из пакета `dma_mem_access_pkg`. Связь с C обеспечивают пакет `dpi_mem_access_pkg` и файл `dpi_memory.c`. В будущем AXI BFM сможет использовать тот же интерфейс памяти при успешных транзакциях.
+- `dummy_fpga.sv` вызывает `read_mem` и `write_mem` из пакета `dma_mem_access_pkg`. Связь с C обеспечивают пакет `dpi_mem_access_pkg` и файл `dma_dpi_memory.c`. В будущем AXI BFM сможет использовать тот же интерфейс памяти при успешных транзакциях.
 - Прототипы DPI-C хранятся в исходниках. При изменении импортов в `dpi_mem_access_pkg.sv` обновляйте `dma_dpi_memory.h`, а при изменении импорта или экспортов в `sim_control.sv` — `sim_control.h`. Тип `svOpenArrayHandle` и функции доступа к массивам предоставляет `svdpi.h` симулятора.
 
 ### Платформенный API
