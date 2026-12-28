@@ -20,7 +20,7 @@ endif()
 set(sv_sources
     ${CMAKE_CURRENT_SOURCE_DIR}/sv_adapter/dpi_mem_access_pkg.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/sv_adapter/dma_mem_access_pkg.sv
-    ${CMAKE_CURRENT_SOURCE_DIR}/sim_control.sv
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/sim_control.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/test/dummy_fpga.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/test/tb_top.sv
 )
@@ -46,9 +46,9 @@ add_custom_target(dma_sim_sv
 )
 
 add_library(dma_sim SHARED
-    dpi_application.c
-    dpi_control.c
     dpi_memory.c
+    test/dpi_application.c
+    test/dpi_control.c
     test/test_application.c
 )
 

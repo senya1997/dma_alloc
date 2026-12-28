@@ -309,18 +309,18 @@ platforms/
         dma_alloc_platform.c
         dma_memory.c
         dma_memory.h
-        application.h
-        dpi_application.c
-        dpi_control.c
-        dpi_control.h
         dma_dpi_memory.h
         dpi_memory.c
-        sim_control.h
-        sim_control.sv
         sv_adapter/
             dpi_mem_access_pkg.sv
             dma_mem_access_pkg.sv
         test/
+            application.h
+            dpi_application.c
+            dpi_control.c
+            dpi_control.h
+            sim_control.h
+            sim_control.sv
             test_dma_memory.c
             test_dma_platform.c
             test_application.c
