@@ -1,8 +1,8 @@
 #include <inttypes.h>
 #include <stdio.h>
 
-#include "dma_dpi.h"
 #include "dpi_control.h"
+#include "sim_control.h"
 
 uint32_t sim_dma_submit(uint32_t channel, uint64_t dma_addr, uint32_t size) {
     return (uint32_t)sv_dma_submit(channel, dma_addr, size);

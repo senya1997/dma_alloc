@@ -1,5 +1,5 @@
 #include "application.h"
-#include "dma_dpi.h"
+#include "sim_control.h"
 
 int dpi_application(unsigned int *status) {
     *status = application_main();

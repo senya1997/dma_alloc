@@ -26,34 +26,33 @@ set(sv_sources
 )
 
 add_custom_command(
-    OUTPUT dma_dpi.h
+    OUTPUT sv_compile.stamp
     COMMAND ${CMAKE_COMMAND}
         "-Dvlib=${VLIB}"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/init_work.cmake
     COMMAND ${VLOG}
         -sv
-        -dpiheader dma_dpi.h
         ${sv_sources}
-    # vlog не обновляет метку времени при неизменном наборе прототипов.
-    COMMAND ${CMAKE_COMMAND} -E touch_nocreate dma_dpi.h
+    COMMAND ${CMAKE_COMMAND} -E touch sv_compile.stamp
     DEPENDS
         ${sv_sources}
         ${CMAKE_CURRENT_SOURCE_DIR}/init_work.cmake
     VERBATIM
 )
 
+add_custom_target(dma_sim_sv
+    DEPENDS
+        sv_compile.stamp
+)
+
 add_library(dma_sim SHARED
-    dma_dpi.h
     dpi_application.c
     dpi_control.c
     dpi_memory.c
     test/test_application.c
 )
 
-target_include_directories(dma_sim
-    PRIVATE
-        ${CMAKE_CURRENT_BINARY_DIR}
-)
+add_dependencies(dma_sim dma_sim_sv)
 
 target_include_directories(dma_sim SYSTEM
     PRIVATE

@@ -1,8 +1,8 @@
 #include <stdbool.h>
 #include <stdio.h>
 
+#include "dma_dpi_memory.h"
 #include "dma_memory.h"
-#include "dma_dpi.h"
 
 static uint32_t transfer(uint64_t dma_addr, const svOpenArrayHandle data, bool write) {
     if ((data == NULL) || (svDimensions(data) != 1)) {
