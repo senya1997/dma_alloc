@@ -1,3 +1,4 @@
+#include <inttypes.h>
 #include <string.h>
 
 #include "application.h"
@@ -12,13 +13,21 @@
 #define ACTIVE_NUM 3U
 #define BUF_SIZE 1024U
 
+#define CHECK_DMA(call) do { \
+    uint32_t dma_status = (call); \
+    if (dma_status != DMA_ALLOC_OK) { \
+        fprintf(stderr, "%s:%d: %s status=%" PRIu32 "\n", __FILE__, __LINE__, #call, dma_status); \
+        return dma_status; \
+    } \
+} while (0)
+
 static uint8_t pattern(uint32_t channel, uint32_t offset) {
     return (uint8_t)(channel * 37U + offset + offset / 256U);
 }
 
 static uint32_t run_negative_test(const char *scenario_ptr, uint64_t dma) {
     if (strcmp(scenario_ptr, "after_free") == 0) {
-        CHECK(dma_platform_free(dma) == DMA_ALLOC_OK);
+        CHECK_DMA(dma_platform_free(dma));
     } else if (strcmp(scenario_ptr, "cross_boundary") == 0) {
         dma += BUF_SIZE - 1U;
     } else if (strcmp(scenario_ptr, "invalid_size") == 0) {
@@ -46,11 +55,11 @@ uint32_t application_main(void) {
     uint32_t state;
 
     CHECK(dma_region_num == DMA_REGION_NUM);
-    CHECK(dma_alloc_platform_init(dma_regions, dma_region_num, DMA_METADATA_NUM) == DMA_ALLOC_OK);
+    CHECK_DMA(dma_alloc_platform_init(dma_regions, dma_region_num, DMA_METADATA_NUM));
     for (uint32_t ch = 0; ch < ACTIVE_NUM; ++ch) {
-        CHECK(dma_platform_calloc(types[ch], BUF_SIZE, align[ch], &dma[ch], &cpu) == DMA_ALLOC_OK);
+        CHECK_DMA(dma_platform_calloc(types[ch], BUF_SIZE, align[ch], &dma[ch], &cpu));
         CHECK((dma[ch] % align[ch]) == 0U);
-        CHECK(dma_get_host_ptr(dma[ch], BUF_SIZE, &buffers_ptr[ch]) == DMA_ALLOC_OK);
+        CHECK_DMA(dma_get_host_ptr(dma[ch], BUF_SIZE, &buffers_ptr[ch]));
         for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
             CHECK(buffers_ptr[ch][ind] == 0U);
             buffers_ptr[ch][ind] = pattern(ch, ind);
@@ -77,17 +86,17 @@ uint32_t application_main(void) {
             uint8_t expected = (uint8_t)~pattern(ch, ind);
             CHECK(buffers_ptr[ch][ind] == expected);
         }
-        CHECK(dma_platform_free(dma[ch]) == DMA_ALLOC_OK);
+        CHECK_DMA(dma_platform_free(dma[ch]));
     }
 
     uint64_t reused;
     uint8_t *ptr;
-    CHECK(dma_platform_calloc(DMA_PS_DDR, BUF_SIZE, 4, &reused, &cpu) == DMA_ALLOC_OK);
+    CHECK_DMA(dma_platform_calloc(DMA_PS_DDR, BUF_SIZE, 4, &reused, &cpu));
     CHECK(reused == dma[0]);
-    CHECK(dma_get_host_ptr(reused, BUF_SIZE, &ptr) == DMA_ALLOC_OK);
+    CHECK_DMA(dma_get_host_ptr(reused, BUF_SIZE, &ptr));
     for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
         CHECK(ptr[ind] == 0U);
     }
-    CHECK(dma_platform_free(reused) == DMA_ALLOC_OK);
+    CHECK_DMA(dma_platform_free(reused));
     return 0;
 }

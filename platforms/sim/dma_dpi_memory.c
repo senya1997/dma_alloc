@@ -1,5 +1,5 @@
 #include <stdbool.h>
-#include <stdio.h>
+#include <stddef.h>
 
 #include "dma_dpi_memory.h"
 #include "dma_memory.h"
@@ -13,7 +13,6 @@ static uint32_t transfer(uint64_t dma_addr, const svOpenArrayHandle data, bool w
     // dma_mem_access_pkg передаёт динамический массив байтов с индексами от 0 до size-1.
     if ((size <= 0) || (svLeft(data, 1) != 0) || (svRight(data, 1) != size - 1) ||
         (svSizeOfArray(data) != size) || (bytes_ptr == NULL)) {
-        fprintf(stderr, "DPI memory: expected contiguous byte array\n");
         return DMA_ALLOC_ERR_ARGUMENT;
     }
     if (write) {

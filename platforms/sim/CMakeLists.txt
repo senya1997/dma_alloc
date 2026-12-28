@@ -49,6 +49,11 @@ if(BUILD_TESTING)
         NAME test_dma_platform
         COMMAND test_dma_platform
     )
+
+    # Ожидаемые ошибки, включая отказы mmap и munmap, не должны давать вывод.
+    set_tests_properties(test_dma_memory test_dma_platform PROPERTIES
+        FAIL_REGULAR_EXPRESSION "."
+    )
 endif()
 
 if(BUILD_QUESTA)
