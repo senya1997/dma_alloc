@@ -135,22 +135,22 @@ mkdir -p build-sim
 
 Карту памяти выбирает параметр CMake `DMA_MEM_CONFIG`. По умолчанию он равен `test_configs`. Для другой карты создайте `configs/<имя>/mem_configs.c` по образцу тестовой и укажите `-DDMA_MEM_CONFIG=<имя>`. Пример с тремя каналами рассчитан на два региона, по одному для PS и PL.
 
-### Стенд в [platforms/sim/](platforms/sim/)
+### Платформа симуляции в [platforms/sim/](platforms/sim/)
 
 | Файлы | Назначение |
 |---|---|
 | `CMakeLists.txt`, `questa.cmake`, `init_work.cmake` | Сборка модели и DPI-C, подготовка библиотеки `work`, регистрация тестов |
 | `dma_alloc_platform.c` | Согласует выделение и освобождение адресов с созданием и снятием отображений Linux |
 | `dma_memory.c`, `dma_memory.h` | Хранят соответствие адресов CPU и DMA указателям Linux, проверяют границы чтения и записи |
-| `application.h`, `dpi_application.c` | Объявляют точку входа C-приложения и вызывают её из SystemVerilog |
-| `dpi_control.c`, `dpi_control.h`, `sim_control.h`, `sim_control.sv` | Запускают каналы, передают их состояние и позволяют C ждать заданное число тактов |
 | `sv_adapter/dma_mem_access_pkg.sv` | Предоставляет модели FPGA функции `read_mem()` и `write_mem()` для доступа к памяти |
 | `sv_adapter/dpi_mem_access_pkg.sv`, `dma_dpi_memory.h`, `dpi_memory.c` | Передают байты между SystemVerilog и моделью памяти на C через DPI-C |
 
-### Приложение и тесты в [platforms/sim/test/](platforms/sim/test/)
+### Тестовый стенд и автономные тесты в [platforms/sim/test/](platforms/sim/test/)
 
 | Файлы | Назначение |
 |---|---|
+| `application.h`, `dpi_application.c` | Объявляют точку входа C-приложения и вызывают её из SystemVerilog |
+| `dpi_control.c`, `dpi_control.h`, `sim_control.h`, `sim_control.sv` | Запускают каналы, передают их состояние и позволяют C ждать заданное число тактов |
 | `test_application.c` | Выделяет буферы, подготавливает данные, управляет каналами и проверяет результат |
 | `dummy_fpga.sv` | Моделирует независимую работу трёх каналов |
 | `tb_top.sv` | Формирует тактовый сигнал и сброс, проверяет одновременную запись и ограничивает время симуляции |
