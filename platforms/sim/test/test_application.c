@@ -7,11 +7,15 @@
 #include "mem_configs.h"
 #include "test_check.h"
 
-#define DMA_CHANNEL_NUM 5U
+#define DMA_MAX_BUFFER_NUM 3U
 #define DMA_REGION_NUM 2U
-#define DMA_METADATA_NUM (2U * DMA_CHANNEL_NUM + DMA_REGION_NUM)
+#define DMA_METADATA_NUM (2U * DMA_MAX_BUFFER_NUM + DMA_REGION_NUM)
 #define ACTIVE_NUM 3U
+#define CH0_BUFFER_NUM 2U
 #define BUF_SIZE 1024U
+
+_Static_assert(DMA_MAX_BUFFER_NUM >= ACTIVE_NUM && DMA_MAX_BUFFER_NUM >= CH0_BUFFER_NUM,
+               "Пул должен покрывать оба этапа проверки");
 
 #define CHECK_DMA(call) do { \
     uint32_t dma_status = (call); \
@@ -23,6 +27,42 @@
 
 static uint8_t pattern(uint32_t channel, uint32_t offset) {
     return (uint8_t)(channel * 37U + offset + offset / 256U);
+}
+
+static uint32_t test_ch0_buffers(uint64_t first_dma) {
+    uint64_t dma[CH0_BUFFER_NUM];
+    uint8_t *buffers_ptr[CH0_BUFFER_NUM];
+    uint64_t cpu;
+
+    for (uint32_t buf_ind = 0; buf_ind < CH0_BUFFER_NUM; ++buf_ind) {
+        CHECK_DMA(dma_platform_calloc(DMA_PS_DDR, BUF_SIZE, 4, &dma[buf_ind], &cpu));
+        CHECK_DMA(dma_get_host_ptr(dma[buf_ind], BUF_SIZE, &buffers_ptr[buf_ind]));
+        for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
+            CHECK(buffers_ptr[buf_ind][ind] == 0U);
+        }
+    }
+    CHECK(dma[0] == first_dma);
+    CHECK(dma[0] != dma[1]);
+
+    for (uint32_t buf_ind = 0; buf_ind < CH0_BUFFER_NUM; ++buf_ind) {
+        for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
+            buffers_ptr[buf_ind][ind] = pattern(0, ind);
+        }
+        CHECK(sim_dma_submit(0, dma[buf_ind], BUF_SIZE) == 0);
+        CHECK(sim_dma_wait(0, 512U) == 0);
+
+        // Обработанные буферы сохраняют результат, остальные ещё заполнены нулями.
+        for (uint32_t check_ind = 0; check_ind < CH0_BUFFER_NUM; ++check_ind) {
+            for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
+                uint8_t expected = (check_ind <= buf_ind) ? (uint8_t)~pattern(0, ind) : 0U;
+                CHECK(buffers_ptr[check_ind][ind] == expected);
+            }
+        }
+    }
+    for (uint32_t buf_ind = 0; buf_ind < CH0_BUFFER_NUM; ++buf_ind) {
+        CHECK_DMA(dma_platform_free(dma[buf_ind]));
+    }
+    return 0;
 }
 
 static uint32_t run_negative_test(const char *scenario_ptr, uint64_t dma) {
@@ -89,14 +129,5 @@ uint32_t application_main(void) {
         CHECK_DMA(dma_platform_free(dma[ch]));
     }
 
-    uint64_t reused;
-    uint8_t *ptr;
-    CHECK_DMA(dma_platform_calloc(DMA_PS_DDR, BUF_SIZE, 4, &reused, &cpu));
-    CHECK(reused == dma[0]);
-    CHECK_DMA(dma_get_host_ptr(reused, BUF_SIZE, &ptr));
-    for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
-        CHECK(ptr[ind] == 0U);
-    }
-    CHECK_DMA(dma_platform_free(reused));
-    return 0;
+    return test_ch0_buffers(dma[0]);
 }
