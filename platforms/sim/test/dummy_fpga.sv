@@ -2,7 +2,7 @@
 
 module dummy_fpga(input bit clk, dma_channels bus);
     import channel_config::*;
-    import memory_pkg::*;
+    import dma_mem_access_pkg::*;
 
     time last_write[COUNT];
 

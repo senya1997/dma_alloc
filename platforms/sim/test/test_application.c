@@ -19,7 +19,7 @@ static uint8_t pattern(uint32_t channel, uint32_t offset) {
 
 static uint32_t run_negative_test(const char *scenario_ptr, uint64_t dma) {
     if (strcmp(scenario_ptr, "after_free") == 0) {
-        CHECK(dma_buffer_free(dma) == DMA_ALLOC_OK);
+        CHECK(dma_platform_free(dma) == DMA_ALLOC_OK);
     } else if (strcmp(scenario_ptr, "cross_boundary") == 0) {
         dma += BUF_SIZE - 1U;
     } else if (strcmp(scenario_ptr, "invalid_size") == 0) {
@@ -49,7 +49,7 @@ uint32_t application_main(void) {
     CHECK(dma_region_num == DMA_REGION_NUM);
     CHECK(dma_alloc_platform_init(dma_regions, dma_region_num, DMA_METADATA_NUM) == DMA_ALLOC_OK);
     for (uint32_t ch = 0; ch < ACTIVE_NUM; ++ch) {
-        CHECK(dma_calloc(types[ch], BUF_SIZE, align[ch], &dma[ch], &cpu) == DMA_ALLOC_OK);
+        CHECK(dma_platform_calloc(types[ch], BUF_SIZE, align[ch], &dma[ch], &cpu) == DMA_ALLOC_OK);
         CHECK((dma[ch] % align[ch]) == 0U);
         CHECK(dma_get_sim_ptr(cpu, BUF_SIZE, &buffers_ptr[ch]) == DMA_ALLOC_OK);
         for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
@@ -78,17 +78,17 @@ uint32_t application_main(void) {
             uint8_t expected = (uint8_t)~pattern(ch, ind);
             CHECK(buffers_ptr[ch][ind] == expected);
         }
-        CHECK(dma_buffer_free(dma[ch]) == DMA_ALLOC_OK);
+        CHECK(dma_platform_free(dma[ch]) == DMA_ALLOC_OK);
     }
 
     uint64_t reused;
     uint8_t *ptr;
-    CHECK(dma_calloc(DMA_PS_DDR, BUF_SIZE, 4, &reused, &cpu) == DMA_ALLOC_OK);
+    CHECK(dma_platform_calloc(DMA_PS_DDR, BUF_SIZE, 4, &reused, &cpu) == DMA_ALLOC_OK);
     CHECK(reused == dma[0]);
     CHECK(dma_get_sim_ptr(cpu, BUF_SIZE, &ptr) == DMA_ALLOC_OK);
     for (uint32_t ind = 0; ind < BUF_SIZE; ++ind) {
         CHECK(ptr[ind] == 0U);
     }
-    CHECK(dma_buffer_free(reused) == DMA_ALLOC_OK);
+    CHECK(dma_platform_free(reused) == DMA_ALLOC_OK);
     return 0;
 }

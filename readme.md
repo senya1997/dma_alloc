@@ -30,7 +30,7 @@
 2. Вызовите `dma_alloc()`. Размер задаётся в байтах, выравнивание DMA-адреса должно быть ненулевой степенью двойки. При успехе функция возвращает `DMA_ALLOC_OK` и записывает оба адреса в выходные параметры.
 3. Когда CPU и DMA закончат работу, передайте в `dma_free()` точный DMA-адрес начала буфера.
 
-**В симуляции** используйте `dma_alloc_platform_init()`, `dma_calloc()` и `dma_buffer_free()`. Эти функции управляют и адресами, и памятью Linux. Числовой CPU-адрес преобразуйте в указатель через `dma_get_sim_ptr()`. Указатель действителен до освобождения буфера. Полный пример есть в [test_application.c](platforms/sim/test/test_application.c).
+**В симуляции** используйте `dma_alloc_platform_init()`, `dma_platform_calloc()` и `dma_platform_free()`. Эти функции управляют и адресами, и памятью Linux. Числовой CPU-адрес преобразуйте в указатель через `dma_get_sim_ptr()`. Указатель действителен до освобождения буфера. Полный пример есть в [test_application.c](platforms/sim/test/test_application.c).
 
 ## Тесты без QuestaSim
 
@@ -132,7 +132,8 @@ mkdir -p build-sim
 | `dma_memory.c`, `dma_memory.h` | Хранят соответствие адресов CPU и DMA указателям Linux, проверяют границы чтения и записи |
 | `application.h`, `dpi_application.c` | Объявляют точку входа C-приложения и вызывают её из SystemVerilog |
 | `dpi_control.c`, `dpi_control.h`, `sim_control.sv` | Запускают каналы, передают их состояние и позволяют C ждать заданное число тактов |
-| `memory_pkg.sv`, `dpi_memory_pkg.sv`, `dpi_memory.c` | Через `read_mem()` и `write_mem()` передают байты между SystemVerilog и моделью памяти на C |
+| `sv_adapter/dma_mem_access_pkg.sv` | Предоставляет модели FPGA функции `read_mem()` и `write_mem()` для доступа к памяти |
+| `sv_adapter/dpi_mem_access_pkg.sv`, `dpi_memory.c` | Передают байты между SystemVerilog и моделью памяти на C через DPI-C |
 
 ### Приложение и тесты в [platforms/sim/test/](platforms/sim/test/)
 

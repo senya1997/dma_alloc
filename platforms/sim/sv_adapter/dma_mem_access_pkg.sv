@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 
-package memory_pkg;
-    import dpi_memory_pkg::*;
+package dma_mem_access_pkg;
+    import dpi_mem_access_pkg::*;
     typedef byte unsigned mem_bytes_t[];
 
     function automatic void write_mem(input longint unsigned dma_addr,

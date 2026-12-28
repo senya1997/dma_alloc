@@ -10,7 +10,7 @@ static uint32_t transfer(uint64_t dma_addr, const svOpenArrayHandle data, bool w
     }
     int size = svSize(data, 1);
     uint8_t *bytes_ptr = svGetArrayPtr(data);
-    // memory_pkg передаёт динамический массив байтов с индексами от 0 до size-1.
+    // dma_mem_access_pkg передаёт динамический массив байтов с индексами от 0 до size-1.
     if ((size <= 0) || (svLeft(data, 1) != 0) || (svRight(data, 1) != size - 1) ||
         (svSizeOfArray(data) != size) || (bytes_ptr == NULL)) {
         fprintf(stderr, "DPI memory: expected contiguous byte array\n");
