@@ -8,20 +8,28 @@ elseif(NOT scenario STREQUAL "dma")
     set(ENV{DMA_SIM_CASE} "${scenario}")
 endif()
 
+# В QuestaSim 2021.2_1 кириллица сохраняется в UTF-8 в журнале, но искажается в stdout.
+file(WRITE transcript "")
 execute_process(
     COMMAND "${vsim}"
         -c
+        -l transcript
         -onfinish exit
         -sv_lib ./dma_sim
         work.tb_top
         ${plusarg}
         -do "run -all; quit -f"
     RESULT_VARIABLE result
-    OUTPUT_VARIABLE log
-    ERROR_VARIABLE log
+    OUTPUT_VARIABLE console
+    ERROR_VARIABLE stderr
     TIMEOUT 50
 )
 
+file(READ transcript log)
+if(NOT log)
+    set(log "${console}")
+endif()
+set(log "${log}\n${stderr}")
 message("${log}")
 
 if(NOT result MATCHES "^[0-9]+$")

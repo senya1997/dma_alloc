@@ -1,5 +1,3 @@
-`timescale 1ns / 1ps
-
 `include "axi_dma_memory_pkg.svh"
 
 module dma_axi_vip_channel

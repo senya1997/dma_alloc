@@ -1,66 +1,67 @@
-`timescale 1ns/1ps
+`include "channel_config_pkg.svh"
 
-package channel_config;
-    localparam int unsigned COUNT = 3;
-    localparam int unsigned WIDTH[COUNT] = '{32, 128, 64};
-    localparam int unsigned DELAY[COUNT] = '{2, 3, 2};
-endpackage
-
-interface dma_channels;
-    import channel_config::*;
-    typedef enum int unsigned {IDLE, BUSY, DONE} state_t;
-    state_t state[COUNT];
-    longint unsigned addr[COUNT];
-    int unsigned size[COUNT];
-endinterface
-
-module sim_control(input bit clk, input bit reset, dma_channels bus);
-    import channel_config::*;
+module sim_control
+    import channel_config_pkg::CHANNEL_COUNT;
+    import channel_config_pkg::CHANNEL_DATA_WIDTH;
+(
+    input bit clk_i,
+    input bit reset_i,
+    dma_channels_if channels_if
+);
     import "DPI-C" context task dpi_application(output int unsigned status);
     export "DPI-C" task sv_dma_submit;
     export "DPI-C" task sv_dma_get_status;
     export "DPI-C" task sv_wait_cycles;
 
-    task automatic sv_dma_submit(input int unsigned channel,
-                                 input longint unsigned dma_addr,
-                                 input int unsigned size);
-        int unsigned width;
-        if (channel >= COUNT)
-            $fatal(1, "submit ch=%0d invalid channel", channel);
-        width = WIDTH[channel];
-        if (width < 8 || (width & (width - 1)) != 0)
-            $fatal(1, "submit ch=%0d invalid width=%0d", channel, width);
-        if (size == 0 || size % (width / 8) != 0)
-            $fatal(1, "submit ch=%0d invalid size=%0d width=%0d DMA=%h",
-                   channel, size, width, dma_addr);
-        if (dma_addr > 64'hffff_ffff_ffff_ffff - (size - 1))
-            $fatal(1, "submit ch=%0d DMA overflow addr=%h size=%0d", channel, dma_addr, size);
-        if (bus.state[channel] == bus.BUSY)
-            $fatal(1, "submit ch=%0d busy DMA=%h size=%0d", channel, dma_addr, size);
-        bus.addr[channel] = dma_addr;
-        bus.size[channel] = size;
-        bus.state[channel] = bus.BUSY;
+    task automatic sv_dma_submit(input int unsigned channel, input longint unsigned dma_addr, input int unsigned size);
+        int unsigned data_width;
+
+        if (channel >= CHANNEL_COUNT) begin
+            $fatal(1, "Запуск DMA, неверный канал ch=%0d", channel);
+        end
+        data_width = CHANNEL_DATA_WIDTH[channel];
+        if (data_width < 8 || !$onehot(data_width)) begin
+            $fatal(1, "Запуск DMA ch=%0d, неверная ширина данных width=%0d", channel, data_width);
+        end
+        if (size == 0 || size % (data_width / 8) != 0) begin
+            $fatal(1, "Запуск DMA ch=%0d, неверный размер size=%0d width=%0d DMA=0x%0h", channel, size,
+                   data_width, dma_addr);
+        end
+        if (dma_addr > 64'hffff_ffff_ffff_ffff - (size - 1)) begin
+            $fatal(1, "Запуск DMA ch=%0d, переполнение адреса DMA=0x%0h size=%0d", channel, dma_addr,
+                   size);
+        end
+        if (channels_if.state[channel] == channels_if.BUSY) begin
+            $fatal(1, "Запуск DMA ch=%0d, канал занят DMA=0x%0h size=%0d", channel, dma_addr, size);
+        end
+        channels_if.addr[channel]  = dma_addr;
+        channels_if.size[channel]  = size;
+        channels_if.state[channel] = channels_if.BUSY;
     endtask
 
     task automatic sv_dma_get_status(input int unsigned channel, output int unsigned status);
-        if (channel >= COUNT)
-            $fatal(1, "get_status ch=%0d invalid channel", channel);
-        status = bus.state[channel];
+        if (channel >= CHANNEL_COUNT) begin
+            $fatal(1, "Опрос DMA, неверный канал ch=%0d", channel);
+        end
+        status = channels_if.state[channel];
     endtask
 
     task automatic sv_wait_cycles(input int unsigned cycles);
-        repeat (cycles) @(posedge clk);
+        repeat (cycles) @(posedge clk_i);
     endtask
 
     initial begin
         int unsigned status;
-        foreach (bus.state[i])
-            bus.state[i] = bus.IDLE;
-        @(negedge reset);
-        @(posedge clk);
+
+        foreach (channels_if.state[i]) begin
+            channels_if.state[i] = channels_if.IDLE;
+        end
+        @(negedge reset_i);
+        @(posedge clk_i);
         dpi_application(status);
-        if (status != 0)
-            $fatal(1, "application_main failed status=%0d", status);
+        if (status != 0) begin
+            $fatal(1, "Ошибка application_main, status=%0d", status);
+        end
         $display("DMA_SIM_PASS");
         $finish;
     end

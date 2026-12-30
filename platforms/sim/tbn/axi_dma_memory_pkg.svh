@@ -1,6 +1,8 @@
 `ifndef AXI_DMA_MEMORY_PKG_SVH
 `define AXI_DMA_MEMORY_PKG_SVH
 
+`include "dma_mem_access_pkg.sv"
+
 package axi_dma_memory_pkg;
     import axi_vip_pkg::*;
     import dma_mem_access_pkg::*;

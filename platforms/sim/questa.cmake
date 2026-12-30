@@ -17,9 +17,14 @@ if(NOT VLOG OR NOT VLIB OR NOT VSIM OR NOT QUESTA_INCLUDE)
     message(FATAL_ERROR "Добавьте bin QuestaSim в PATH и проверьте QUESTA_INCLUDE")
 endif()
 
-set(sv_sources
+set(sv_includes
     ${CMAKE_CURRENT_SOURCE_DIR}/sv_adapter/dpi_mem_access_pkg.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/sv_adapter/dma_mem_access_pkg.sv
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/channel_config_pkg.svh
+)
+
+set(sv_sources
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/dma_channels_if.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/test/sim_control.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/test/dummy_fpga.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/test/tb_top.sv
@@ -31,10 +36,13 @@ add_custom_command(
         "-Dvlib=${VLIB}"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/init_work.cmake
     COMMAND ${VLOG}
-        -sv
+        -sv -mfcu -timescale 1ns/1ps
+        "+incdir+${CMAKE_CURRENT_SOURCE_DIR}/sv_adapter"
+        "+incdir+${CMAKE_CURRENT_SOURCE_DIR}/test"
         ${sv_sources}
     COMMAND ${CMAKE_COMMAND} -E touch sv_compile.stamp
     DEPENDS
+        ${sv_includes}
         ${sv_sources}
         ${CMAKE_CURRENT_SOURCE_DIR}/init_work.cmake
     VERBATIM
@@ -91,23 +99,23 @@ if(BUILD_TESTING)
     endfunction()
 
     add_questa_test(dma "" "")
-    add_questa_test(after_free "read DMA=.* size=4 status=6" "no active buffer")
-    add_questa_test(cross_boundary "read DMA=.* size=4 status=4" "exceeds buffer")
-    add_questa_test(invalid_size "submit ch=0 invalid size=3" "width=32")
-    add_questa_test(busy "submit ch=0 busy" "size=1024")
-    add_questa_test(timeout "application_main failed" "wait ch=0 timeout cycles=1")
+    add_questa_test(after_free "Чтение DMA=0x.* size=4 status=6" "нет активного буфера")
+    add_questa_test(cross_boundary "Чтение DMA=0x.* size=4 status=4" "выход за границу буфера")
+    add_questa_test(invalid_size "Запуск DMA ch=0, неверный размер size=3" "width=32")
+    add_questa_test(busy "Запуск DMA ch=0, канал занят" "size=1024")
+    add_questa_test(timeout "Ошибка application_main" "wait ch=0 timeout cycles=1")
 
     foreach(bit_value x z)
         string(TOUPPER "${bit_value}" upper_bit)
 
         add_questa_test(addr_${bit_value}
-            "read ch=0 unknown DMA="
-            "DMA=[0-9a-fA-F]*[${bit_value}${upper_bit}]"
+            "Чтение ch=0, неизвестный адрес DMA="
+            "DMA=0x[0-9a-fA-F]*[${bit_value}${upper_bit}]"
         )
 
         add_questa_test(data_${bit_value}
-            "write ch=0 unknown DMA="
-            "data=[0-9a-fA-F]*[${bit_value}${upper_bit}]"
+            "Запись ch=0, неизвестные биты DMA="
+            "data=0x[0-9a-fA-F]*[${bit_value}${upper_bit}]"
         )
     endforeach()
 endif()

@@ -37,9 +37,8 @@ vlog -sv "+incdir+$vip/include" "+incdir+$vip/hdl" \
 echo "Компиляция IP (подробности в $PWD/vip_compile.log)"
 tail -n 1 vip_compile.log
 
-vlog -sv -timescale 1ns/1ps "+incdir+$tbn" \
-    "$tbn/stubs/dpi_mem_access_pkg.sv" \
-    "$tbn/../sv_adapter/dma_mem_access_pkg.sv" \
+# Каталог заглушек должен предшествовать sv_adapter при поиске dpi_mem_access_pkg.sv.
+vlog -sv -timescale 1ns/1ps "+incdir+$tbn" "+incdir+$tbn/stubs" "+incdir+$tbn/../sv_adapter" \
     "$tbn/dma_axi_vip_channel.sv" \
     "$tbn/dma_axi_vip_tb.sv"
 
