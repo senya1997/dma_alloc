@@ -8,12 +8,9 @@ package dma_mem_access_pkg;
 
     typedef byte unsigned mem_bytes_t[];
 
-    // Коды dma_alloc_status_e из dma_alloc.h, возвращаемые при доступе через DPI-C.
-    localparam int unsigned DMA_ALLOC_OK = 0;
-    localparam int unsigned DMA_ALLOC_ERR_ARGUMENT = 1;
-    localparam int unsigned DMA_ALLOC_ERR_STATE = 2;
-    localparam int unsigned DMA_ALLOC_ERR_NO_RANGE = 4;
-    localparam int unsigned DMA_ALLOC_ERR_UNKNOWN_ADDRESS = 6;
+    typedef enum int unsigned {
+        `include "dma_alloc_status.inc"
+    } dma_alloc_status_e;
 
     function automatic string access_error(input int unsigned status);
         case (status)

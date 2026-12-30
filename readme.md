@@ -36,7 +36,7 @@
 
 Чтобы получить указатель на данные, вызовите `dma_get_host_ptr(dma_addr, access_size, &host_ptr)` из того же заголовка. Передайте DMA-адрес первого нужного байта и число байт в пределах одного буфера. При успехе указатель действителен до освобождения буфера. Преобразование адреса выполняет платформа. Полный пример есть в [test_application.c](platforms/sim/test/test_application.c).
 
-Ядро и функции платформы возвращают коды из [dma_alloc.h](include/dma_alloc.h) без вывода сообщений. Драйвер или приложение проверяет результат и решает, куда и в каком виде записать ошибку.
+Ядро и функции платформы возвращают коды без вывода сообщений. Значения `dma_alloc_status_e` для C и SystemVerilog заданы в [dma_alloc_status.inc](include/dma_alloc_status.inc). При переносе заголовка `dma_alloc.h` в другой проект скопируйте этот файл вместе с ним. Драйвер или приложение проверяет результат и решает, куда и в каком виде записать ошибку.
 
 ### Как выбрать `metadata_num`
 
@@ -94,7 +94,7 @@ mkdir -p build-sim
 
 Для встраивания адаптера памяти в другой проект используйте [dma_dpi_memory.h](platforms/sim/dma_dpi_memory.h) вместе с [dma_dpi_memory.c](platforms/sim/dma_dpi_memory.c) и моделью памяти. Для компиляции C достаточно добавить в пути поиска заголовков `include/`, `platforms/sim/` и каталог с `svdpi.h` из поставки симулятора. Предварительно запускать `vlog` для получения прототипов не требуется.
 
-Для SystemVerilog добавьте `platforms/sim/sv_adapter` в пути поиска `+incdir+` и подключите `dma_mem_access_pkg.sv` через `` `include `` перед объявлением модуля. Этот файл сам подключает `dpi_mem_access_pkg.sv`. В стенде QuestaSim ключ `-mfcu` объединяет файлы в одну единицу компиляции, чтобы каждый пакет объявлялся только один раз.
+Для SystemVerilog добавьте `platforms/sim/sv_adapter` и `include` в пути поиска `+incdir+` и подключите `dma_mem_access_pkg.sv` через `` `include `` перед объявлением модуля. Этот файл сам подключает `dpi_mem_access_pkg.sv` и `dma_alloc_status.inc`. В стенде QuestaSim ключ `-mfcu` объединяет файлы в одну единицу компиляции, чтобы каждый пакет объявлялся только один раз.
 
 ### Запуск примера
 
@@ -142,7 +142,7 @@ mkdir -p build-sim
 | Путь | Назначение |
 |---|---|
 | [CMakeLists.txt](CMakeLists.txt), [build.sh](build.sh) | Цели сборки, выбор конфигурации и скрипт сборки ядра |
-| [include/](include/) | `dma_alloc.h` описывает API ядра и коды ошибок, `dma_alloc_platform.h` — операции с буферами, `mem_configs.h` — массив регионов |
+| [include/](include/) | `dma_alloc.h` описывает API ядра, `dma_alloc_status.inc` — коды возврата, `dma_alloc_platform.h` — операции с буферами, `mem_configs.h` — массив регионов |
 | [src/](src/) | `dma_alloc_init.c` проверяет регионы и создаёт пул записей. `dma_alloc.c` ищет, разделяет и объединяет блоки. `dma_alloc_internal.h` описывает внутренние структуры |
 | [src/tests/](src/tests/) | `test_dma_alloc_init.c`, `test_dma_alloc.c` и `test_dma_alloc_large.c` проверяют инициализацию, выделение и освобождение, 64-битные границы |
 | [configs/test_configs/](configs/test_configs/) | `mem_configs.c` задаёт по 2 ГиБ для PS DDR и PL DDR. `test_mem_configs.c` проверяет адреса и размеры |

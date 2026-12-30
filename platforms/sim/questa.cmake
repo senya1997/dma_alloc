@@ -18,6 +18,7 @@ if(NOT VLOG OR NOT VLIB OR NOT VSIM OR NOT QUESTA_INCLUDE)
 endif()
 
 set(sv_includes
+    ${PROJECT_SOURCE_DIR}/include/dma_alloc_status.inc
     ${CMAKE_CURRENT_SOURCE_DIR}/sv_adapter/dpi_mem_access_pkg.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/sv_adapter/dma_mem_access_pkg.sv
     ${CMAKE_CURRENT_SOURCE_DIR}/test/channel_config_pkg.svh
@@ -37,6 +38,7 @@ add_custom_command(
         -P ${CMAKE_CURRENT_SOURCE_DIR}/init_work.cmake
     COMMAND ${VLOG}
         -sv -mfcu -timescale 1ns/1ps
+        "+incdir+${PROJECT_SOURCE_DIR}/include"
         "+incdir+${CMAKE_CURRENT_SOURCE_DIR}/sv_adapter"
         "+incdir+${CMAKE_CURRENT_SOURCE_DIR}/test"
         ${sv_sources}

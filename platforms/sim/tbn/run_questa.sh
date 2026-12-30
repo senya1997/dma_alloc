@@ -39,6 +39,7 @@ tail -n 1 vip_compile.log
 
 # Каталог заглушек должен предшествовать sv_adapter при поиске dpi_mem_access_pkg.sv.
 vlog -sv -timescale 1ns/1ps "+incdir+$tbn" "+incdir+$tbn/stubs" "+incdir+$tbn/../sv_adapter" \
+    "+incdir+$tbn/../../../include" \
     "$tbn/dma_axi_vip_channel.sv" \
     "$tbn/dma_axi_vip_tb.sv"
 

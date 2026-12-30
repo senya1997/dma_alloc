@@ -186,6 +186,8 @@ uint32_t dma_free(uint64_t dma_addr);
 - Нарушения внутренних инвариантов и ошибки внутреннего использования функций и аргументов проверяются через `assert`. Проверки пользовательских аргументов нельзя заменять только `assert`.
 - Неизвестный адрес при освобождении и повторное освобождение, пока адрес остаётся свободным, возвращают ошибку.
 
+Оба объявления `dma_alloc_status_e` в C и SystemVerilog подключают общий список [dma_alloc_status.inc](include/dma_alloc_status.inc).
+
 | Значение | `dma_alloc_status_e` | Условие |
 |---|---|---|
 | 0 | `DMA_ALLOC_OK` | Успех |
@@ -297,6 +299,7 @@ uint32_t dma_free(uint64_t dma_addr);
 ```text
 include/
     dma_alloc.h
+    dma_alloc_status.inc
     dma_alloc_platform.h
     mem_configs.h
 src/

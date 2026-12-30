@@ -9,14 +9,7 @@ typedef enum {
 } dma_region_type_e;
 
 typedef enum {
-    DMA_ALLOC_OK = 0,
-    DMA_ALLOC_ERR_ARGUMENT = 1,
-    DMA_ALLOC_ERR_STATE = 2,
-    DMA_ALLOC_ERR_MEMORY = 3,
-    DMA_ALLOC_ERR_NO_RANGE = 4,
-    DMA_ALLOC_ERR_NO_METADATA = 5,
-    DMA_ALLOC_ERR_UNKNOWN_ADDRESS = 6,
-    DMA_ALLOC_ERR_NO_REGION = 7
+#include "dma_alloc_status.inc"
 } dma_alloc_status_e;
 
 typedef struct {
